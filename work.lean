@@ -119,13 +119,38 @@ abbrev DataM := StateM Data
 
 -- DataM α = Data → (α × Data)
 
--- def Data.right (d : Data) : Data :=
---   { n := d.n + 1, tab := d.tab } --Décalage vers la droite
+/-
+def Data.right (d : Data) : Data :=
+  { n := d.n + 1, tab := d.tab }
+-/
 
-def right : DataM Unit := sorry
+def right' : DataM Unit := fun (data : Data) =>
+  ((), Data.right data) -- ((), data.right)
 
-def left : DataM Unit := sorry
+#check modify -- get "+"" set
 
-def incr : DataM Unit := sorry
+def right : DataM Unit := modify Data.right
+def left : DataM Unit := modify Data.left
+def incr : DataM Unit := modify Data.incr
+def decr : DataM Unit := modify Data.decr
 
-def decr : DataM Unit := sorry
+-- Equivalent of d.incr.right.incr.right in DataM Unit?
+
+def f : DataM Unit := do
+  incr
+  right
+  incr
+  right
+
+def f' : DataM Unit := do
+  for _ in 0...2 do
+    incr ; right
+
+#eval d
+-- { n := 0, tab := #[0, 1, 2, 3, 4] }
+
+-- Apply f transformation to d?
+def d' : Unit × Data := f.run d
+
+#eval ((f.run) d).2
+-- { n := 2, tab := #[1, 2, 2, 3, 4] }
