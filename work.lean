@@ -114,3 +114,18 @@ def Data.toString' (d : Data) : String := Id.run do
 
 #eval d.incr.right.incr.right |>.toString'
 -- "01 02 [02] 03"
+
+abbrev DataM := StateM Data
+
+-- DataM α = Data → (α × Data)
+
+-- def Data.right (d : Data) : Data :=
+--   { n := d.n + 1, tab := d.tab } --Décalage vers la droite
+
+def right : DataM Unit := sorry
+
+def left : DataM Unit := sorry
+
+def incr : DataM Unit := sorry
+
+def decr : DataM Unit := sorry
