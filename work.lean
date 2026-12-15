@@ -87,7 +87,30 @@ def Hex.code (n : UInt8) : String := --fonction de transformation d'un entier en
 
 #eval (d.tab).size
 
-def Data.toString (d : Data): Id String :=do
-  let l:=Array.size d.tab
+#check String.join
+-- String.join (l : List String) : String
+
+#check String.intercalate
+-- String.intercalate (s : String) : List String → String
+
+#eval " - ".intercalate ["1", "2", "3"]
+-- "1 - 2 - 3"
+
+def Data.toString (data : Data) : String :=
+  let hex_codes : Array String := data.tab.map Hex.code
+  " ".intercalate (hex_codes.toList.modify data.n (fun x => s!"[{x}]"))
+
+#eval d.incr.right.incr.right |>.toString
+-- "01 02 [02 ] 03"
+
+def Data.toString' (d : Data) : String := Id.run do
+  let size := d.tab.size
+  let mut parts := []
   for i in 0...(size-1) do
-    sorry
+    let s := Hex.code d.tab[i]!
+    let s := if i = d.n then s!"[{s}]" else s
+    parts := s :: parts
+  return " ".intercalate parts.reverse
+
+#eval d.incr.right.incr.right |>.toString'
+-- "01 02 [02] 03"
